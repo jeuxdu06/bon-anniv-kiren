@@ -1,4 +1,8 @@
 import { SandboxClassId } from './classCatalog';
+import {
+  buildEnrichedCompanionHint,
+  enrichChapterParagraphs,
+} from './chapterEnrichment';
 import imgGrove from '../assets/images/daoc_hibernia_grove_1797711537184.jpg';
 import imgCaverns from '../assets/images/daoc_dungeon_caverns_1797711539306.jpg';
 import imgFrontier from '../assets/images/daoc_emain_frontier_1797711539330.jpg';
@@ -1378,33 +1382,7 @@ const RAW_STAGES: RawStageBlueprint[] = [
   },
 ];
 
-function buildCompanionHint(
-  kind: StoryChapter['kind'],
-  location: string,
-): Record<Exclude<SandboxClassId, 'enchanteur'>, string> {
-  if (kind === 'combat' || kind === 'boss') {
-    return {
-      druide: `Deloo prépare ses soins répartis et ses racines pour sécuriser ${location}.`,
-      sentinelle: `Stefmane active sa Bulle d’absorption (PBT) et garde le bouclier levé devant Kiren.`,
-      hero: `Kahar avance son bouclier de Firbolg et tient sa Forme de Cerf prête.`,
-      barde: `Anduril lance ses chants de Mana et d’Endurance pour tenir le rythme dans ${location}.`,
-    };
-  }
-  if (kind === 'camp') {
-    return {
-      druide: 'Deloo partage une décoction d’herbes de Mag Mell pour accélérer la récupération.',
-      sentinelle: 'Stefmane surveille l’horizon tandis que vous reprenez votre souffle.',
-      hero: 'Kahar affûte sa lance celtique près du feu.',
-      barde: 'Anduril entonne une douce ballade qui régénère instantanément les esprits.',
-    };
-  }
-  return {
-    druide: 'Deloo ressent les vibrations magiques de la nature toute proche.',
-    sentinelle: 'Stefmane observe attentivement les accès et garde la main sur son épée.',
-    hero: 'Kahar ouvre la marche avec assurance grâce à sa carrure de Firbolg.',
-    barde: 'Anduril ajuste son chant de vitesse pour traverser rapidement la zone.',
-  };
-}
+const buildCompanionHint = buildEnrichedCompanionHint;
 
 function buildGeneratedData(): {
   stages: StoryStage[];
@@ -1527,12 +1505,22 @@ function buildGeneratedData(): {
               }
             : undefined;
 
-      const paragraphs = [rawCh.text];
-      if (rawCh.kind === 'boss') {
-        paragraphs.push(
-          `Préparez les compétences de Kiren Ciredutemps (niv. ${targetLevel}) et de votre compagnon : ce combat clôture l’étape « ${rawStage.title} ».`,
-        );
-      }
+      const paragraphs = enrichChapterParagraphs({
+        stageId: rawStage.id,
+        stageTitle: rawStage.title,
+        stageOrder: stageIdx + 1,
+        zone: rawStage.zone,
+        chapterIndex: chIdx,
+        totalInStage: total,
+        title: rawCh.title,
+        location: rawCh.location,
+        kind: rawCh.kind,
+        targetLevel,
+        baseText: rawCh.text,
+        enemyName: rawCh.enemy?.name,
+        enemyTitle: rawCh.enemy?.title,
+        lootItem: rawCh.lootItem,
+      });
 
       chapters[id] = {
         id,
