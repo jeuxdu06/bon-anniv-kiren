@@ -369,7 +369,7 @@ export function buildEnrichedCompanionHint(
   if (kind === 'combat' || kind === 'boss') {
     return {
       druide: `Deloo resserre son bâton de chêne et murmure une prière sylvestre : ses soins répartis, ses buffs de Croissance et ses racines sont prêts à verrouiller ${location} pendant que Kiren frappe.`,
-      sentinelle: `Stefmane fait claquer son bouclier runique et déploie sa Bulle d’absorption (PBT). Il se place résolument entre Kiren et la menace pour encaisser le premier choc dans ${location}.`,
+      sentinelle: `Duinendahg fait claquer son bouclier runique et déploie sa Bulle d’absorption (PBT). Il se place résolument entre Kiren et la menace pour encaisser le premier choc dans ${location}.`,
       hero: `Kahar plante sa lance celtique dans la terre, ajuste son large bouclier de Firbolg et laisse monter la puissance de sa Forme de Cerf pour briser l’assaut dans ${location}.`,
       barde: `Anduril pince déjà les cordes d’or de sa harpe : ses chants de Mana et d’Endurance emplissent ${location} d’un rythme vif qui soutient chaque sort et chaque frappe du duo.`,
     };
@@ -377,7 +377,7 @@ export function buildEnrichedCompanionHint(
   if (kind === 'camp') {
     return {
       druide: 'Deloo prépare une infusion parfumée d’herbes de Mag Mell et entretient le feu d’un souffle apaisant pour effacer la fatigue du duo.',
-      sentinelle: 'Stefmane nettoie patiemment sa lame et monte une garde discrète autour du campement afin que Kiren récupère en toute sérénité.',
+      sentinelle: 'Duinendahg nettoie patiemment sa lame et monte une garde discrète autour du campement afin que Kiren récupère en toute sérénité.',
       hero: 'Kahar partage des provisions robustes de Firbolg tout en affûtant le fer de sa lance près des braises crépitantes.',
       barde: 'Anduril entonne une douce ballade d’Hibernia dont les notes apaisantes rendent vite vigueur et confiance à tout le groupe.',
     };
@@ -385,14 +385,14 @@ export function buildEnrichedCompanionHint(
   if (kind === 'treasure') {
     return {
       druide: 'Deloo sourit en ressentant l’harmonie naturelle de la trouvaille : les anciens esprits semblent approuver votre quête.',
-      sentinelle: 'Stefmane examine prudemment les alentours pour s’assurer qu’aucun piège ni guetteur n’accompagne ce trésor.',
+      sentinelle: 'Duinendahg examine prudemment les alentours pour s’assurer qu’aucun piège ni guetteur n’accompagne ce trésor.',
       hero: 'Kahar soulève la cache sans effort et approuve d’un hochement de tête satisfait cette belle prise de route.',
       barde: 'Anduril note déjà ce détail dans son carnet de voyage : il fera un vers mémorable pour les soirées à Tir Na Nog.',
     };
   }
   return {
     druide: 'Deloo écoute le murmure des racines et des vents tout proches, attentive au moindre trouble magique dans la région.',
-    sentinelle: 'Stefmane scrute les issues et les hauteurs avec discipline, gardant toujours la main posée près de son épée.',
+    sentinelle: 'Duinendahg scrute les issues et les hauteurs avec discipline, gardant toujours la main posée près de son épée.',
     hero: 'Kahar ouvre la marche avec assurance, écartant aisément les obstacles grâce à sa carrure imposante de Firbolg.',
     barde: 'Anduril rythme votre avancée par un chant de vitesse léger qui fait oublier la longueur du chemin.',
   };

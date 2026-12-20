@@ -358,7 +358,7 @@ const DRUID_SANDBOX_ABILITIES: SandboxAbility[] = DRUID_SPELLS.map((s) => {
   };
 });
 
-// ── 2. SENTINELLE — Stefmane (Humain) ────────────────────────────────────────
+// ── 2. SENTINELLE — Duinendahg (Humain) ──────────────────────────────────────
 const WARDEN_SANDBOX_LINES: SandboxLineDef[] = CLASS_ABILITY_LINES.filter(
   (l) => l.classId === 'sentinelle',
 ).map((l) => ({
@@ -1504,7 +1504,7 @@ export const SANDBOX_CLASSES: SandboxClassDef[] = [
     id: 'sentinelle',
     label: 'Sentinelle',
     archetype: 'Hybride & Chants',
-    heroName: 'Stefmane',
+    heroName: 'Duinendahg',
     race: 'Humain',
     realm: 'Hibernia',
     portrait: imgStefmane,

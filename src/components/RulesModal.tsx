@@ -49,7 +49,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
               1. Duo Principal + Soutien (Niv. 1 à 50)
             </h3>
             <p>
-              Pour toute aventure, choisissez <strong>2 personnages</strong> : votre héros <strong>Principal</strong> et un <strong>Soutien</strong> parmi <strong>Deloo Vachefolle</strong> (Celte · Druidesse) et <strong>Stefmane</strong> (Humain · Sentinelle). Les deux personnages progressent ensemble du niveau 1 au niveau 50, régénèrent avec le <strong>Chant d’Anduril</strong> et agissent chacun avec leur propre barre de Mana / Endurance en combat comme hors combat !
+              Pour toute aventure, choisissez <strong>2 personnages</strong> : votre héros <strong>Principal</strong> et un <strong>Soutien</strong> parmi <strong>Deloo Vachefolle</strong> (Celte · Druidesse) et <strong>Duinendahg</strong> (Humain · Sentinelle). Les deux personnages progressent ensemble du niveau 1 au niveau 50, régénèrent avec le <strong>Chant d’Anduril</strong> et agissent chacun avec leur propre barre de Mana / Endurance en combat comme hors combat !
             </p>
           </section>
 

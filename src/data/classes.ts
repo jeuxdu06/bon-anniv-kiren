@@ -154,7 +154,7 @@ export const PLAYABLE_HEROES: HeroPresetDef[] = [
   },
   {
     id: 'stefmane_sentinelle',
-    name: 'Stefmane',
+    name: 'Duinendahg',
     race: 'Humain',
     classId: 'sentinelle',
     classLabel: 'Sentinelle',

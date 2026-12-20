@@ -122,7 +122,7 @@ export interface ParagraphMeta {
 export const PROLOGUE_TITLE = 'Chroniques de Hibernia';
 
 export const PROLOGUE_PARAGRAPHS = [
-  "Au royaume verdoyant d’Hibernia, entre les brumes de Mag Mell et les pierres dressées de Lough Gur, la guilde Le Sang des Justes rassemble ses héros : la druidesse celte Deloo Vachefolle et la sentinelle humaine Stefmane.",
+  "Au royaume verdoyant d’Hibernia, entre les brumes de Mag Mell et les pierres dressées de Lough Gur, la guilde Le Sang des Justes rassemble ses héros : la druidesse celte Deloo Vachefolle et la sentinelle humaine Duinendahg.",
   "Choisissez votre personnage, maîtrisez les sorts, chants et coups de votre classe du niveau 1 au niveau 50, puis partez arracher la Relique d’Excalibur sur Albion.",
   "Entourée de ses compagnons de la guilde « Le Sang des Justes » — Kiren Ciredutemps (enchanteur elfe spé Sun), Keleborn (enchanteur elfe spé Moon), Anduril (barde humaine) et Kahar (Firbolg tank) — votre équipe gravira chaque échelon du niveau 1 jusqu’au niveau 50.",
 ];

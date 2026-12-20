@@ -116,7 +116,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 className="text-base sm:text-lg leading-relaxed max-w-xl"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                Composez votre duo de <strong>2 personnages</strong> — un héros <strong>Principal</strong> et un <strong>Soutien</strong> parmi <strong>Deloo Vachefolle</strong> (Druidesse) et <strong>Stefmane</strong> (Humain Sentinelle) — et combinez leurs sorts, chants et coups jusqu’au niveau 50 et la Relique d’Excalibur.
+                Composez votre duo de <strong>2 personnages</strong> — un héros <strong>Principal</strong> et un <strong>Soutien</strong> parmi <strong>Deloo Vachefolle</strong> (Druidesse) et <strong>Duinendahg</strong> (Humain Sentinelle) — et combinez leurs sorts, chants et coups jusqu’au niveau 50 et la Relique d’Excalibur.
               </p>
             </div>
 
@@ -235,10 +235,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 alt: 'Deloo Vachefolle, druidesse celte d’Hibernia',
               },
               {
-                name: 'Stefmane',
+                name: 'Duinendahg',
                 sub: 'Humain · Sentinelle',
                 src: imgStefmane,
-                alt: 'Stefmane, sentinelle humaine d’Hibernia',
+                alt: 'Duinendahg, sentinelle humaine d’Hibernia',
               },
             ].map((card) => (
               <figure

@@ -272,10 +272,10 @@ test('applyRegenTick restores Endurance and Mana safely and clamps at max', () =
   assert.equal(noRevive.gainedMana, 0);
 });
 
-test('Stefmane (Humain Sentinelle) preset and Warden chants/styles work properly', () => {
+test('Duinendahg (Humain Sentinelle) preset and Warden chants/styles work properly', () => {
   assert.ok(PLAYABLE_HEROES.length >= 2);
   const stefPreset = getHeroPresetById('stefmane_sentinelle');
-  assert.equal(stefPreset.name, 'Stefmane');
+  assert.equal(stefPreset.name, 'Duinendahg');
   assert.equal(stefPreset.race, 'Humain');
   assert.equal(stefPreset.classId, 'sentinelle');
   assert.equal(stefPreset.classLabel, 'Sentinelle');
@@ -288,8 +288,8 @@ test('Stefmane (Humain Sentinelle) preset and Warden chants/styles work properly
   assert.ok(wardenAbilities.some((a) => a.line === 'nurture_warden'));
   assert.ok(wardenAbilities.some((a) => a.line === 'regrowth_warden'));
 
-  let stef = createInitialHero(30, 8, 7, 'Stefmane', stefPreset);
-  assert.equal(stef.name, 'Stefmane');
+  let stef = createInitialHero(30, 8, 7, 'Duinendahg', stefPreset);
+  assert.equal(stef.name, 'Duinendahg');
   assert.equal(stef.race, 'Humain');
   assert.equal(stef.classId, 'sentinelle');
   assert.ok(stef.inventory.includes('epee_fer'));
@@ -317,7 +317,7 @@ test('duo party (Principal + Soutien) supports independent resource casting and 
   const wardenPreset = getHeroPresetById('stefmane_sentinelle');
 
   const support = createSupportHero(28, 7, 6, 'Deloo Vachefolle', druidPreset);
-  let main = createInitialHero(30, 8, 6, 'Stefmane', wardenPreset, support);
+  let main = createInitialHero(30, 8, 6, 'Duinendahg', wardenPreset, support);
   main.endurance.current = 22;
   assert.equal(main.support?.name, 'Deloo Vachefolle');
   assert.equal(main.support?.classId, 'druide');
