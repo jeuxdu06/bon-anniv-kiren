@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Moon,
   RotateCcw,
+  ScrollText,
   Sun,
   Trophy,
   Volume2,
@@ -19,13 +20,17 @@ import {
   ActorSlot,
   CompanionClassId,
   StorySaveState,
+  abandonActiveQuest,
+  acceptRandomQuest,
   applyStoryChoice,
   commandPetAttack,
   commandPetToggleTaunt,
   createNewStory,
+  ensureQuestBoard,
   executeStoryAbility,
   jumpToStage,
   loadStorySave,
+  rerollQuestBoard,
   restParty,
   retryCurrentFight,
   saveStorySave,
@@ -36,8 +41,9 @@ import { StoryCombatPanel } from './components/StoryCombatPanel';
 import { StorySheet } from './components/StorySheet';
 import { JourneyMapModal } from './components/JourneyMapModal';
 import { StoryAbilitiesModal } from './components/StoryAbilitiesModal';
+import { QuestNpcPanel } from './components/QuestNpcPanel';
 
-type ScreenMode = 'title' | 'playing';
+type ScreenMode = 'title' | 'playing' | 'quests';
 
 export default function App() {
   const [savedInitial] = useState<StorySaveState | null>(() => loadStorySave());
@@ -107,6 +113,15 @@ export default function App() {
     soundEngine.playHeal();
     setSave((prev) => (prev ? restParty(prev) : prev));
     setPlayerDefeated(false);
+  };
+
+  const handleOpenQuests = () => {
+    if (!save) return;
+    soundEngine.playPageTurn();
+    setPlayerDefeated(false);
+    setSave((prev) => (prev ? ensureQuestBoard(prev) : prev));
+    setScreen('quests');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleUseAbility = useCallback((slot: ActorSlot, ability: SandboxAbility) => {
@@ -224,20 +239,34 @@ export default function App() {
                 >
                   Parcours
                 </button>
+                {save.campaignCompleted && (
+                  <button
+                    type="button"
+                    onClick={handleOpenQuests}
+                    className="text-sm font-medium py-1 whitespace-nowrap shrink-0 cursor-pointer"
+                    style={{
+                      color: screen === 'quests' ? 'var(--accent)' : 'var(--text-secondary)',
+                      borderBottom:
+                        screen === 'quests' ? '2px solid var(--accent)' : '2px solid transparent',
+                    }}
+                  >
+                    Quêtes
+                  </button>
+                )}
               </>
             )}
           </nav>
 
           <button
             type="button"
-            onClick={screen === 'playing' && save ? handleRest : handleStartNew}
+            onClick={(screen === 'playing' || screen === 'quests') && save ? handleRest : handleStartNew}
             className="px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             style={{
               backgroundColor: 'var(--accent)',
               color: 'var(--accent-contrast)',
             }}
           >
-            {screen === 'playing' && save ? 'Repos' : 'Jouer'}
+            {(screen === 'playing' || screen === 'quests') && save ? 'Repos' : 'Jouer'}
           </button>
         </div>
       </header>
@@ -251,7 +280,12 @@ export default function App() {
       >
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4 text-xs">
           <div className="truncate" style={{ color: 'var(--text-muted)' }}>
-            {screen === 'playing' && currentStage && currentChapter ? (
+            {screen === 'quests' && save ? (
+              <>
+                Maître Riordan · Quêtes aléatoires ·{' '}
+                <span className="font-mono-num">{save.questsCompleted ?? 0} réussies</span>
+              </>
+            ) : screen === 'playing' && currentStage && currentChapter ? (
               <>
                 Étape {currentStage.order}/{STORY_STAGES.length} · {currentStage.shortTitle} · Chapitre{' '}
                 {currentChapter.chapterNumber}/{currentChapter.totalInStage} ·{' '}
@@ -304,6 +338,79 @@ export default function App() {
             onStartNew={handleStartNew}
             onResume={handleResume}
           />
+        ) : screen === 'quests' ? (
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] gap-6 items-start">
+            <QuestNpcPanel
+              save={save}
+              now={now}
+              playerDefeated={playerDefeated}
+              onAcceptQuest={(questId) => {
+                soundEngine.playPageTurn();
+                setPlayerDefeated(false);
+                setSave((prev) => (prev ? acceptRandomQuest(prev, questId) : prev));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onRerollBoard={() => {
+                soundEngine.playPageTurn();
+                setSave((prev) => (prev ? rerollQuestBoard(prev) : prev));
+              }}
+              onAbandonQuest={() => {
+                soundEngine.playPageTurn();
+                setPlayerDefeated(false);
+                setSave((prev) => (prev ? abandonActiveQuest(prev) : prev));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onSelectActor={(slot) =>
+                setSave((prev) => (prev ? { ...prev, activeActor: slot } : prev))
+              }
+              onUseAbility={handleUseAbility}
+              onPetAttack={() => {
+                const currentNow = Date.now();
+                setSave((prev) => {
+                  if (!prev) return prev;
+                  const res = commandPetAttack(prev, currentNow);
+                  if (res.sound === 'victory') soundEngine.playVictory();
+                  else if (res.sound === 'hit') soundEngine.playHit(false);
+                  else if (res.sound === 'enemy') soundEngine.playHit(true);
+                  if (res.playerDefeated) setPlayerDefeated(true);
+                  return res.nextState;
+                });
+                setNow(currentNow);
+              }}
+              onPetToggleTaunt={() => {
+                soundEngine.playPageTurn();
+                setSave((prev) => (prev ? commandPetToggleTaunt(prev) : prev));
+              }}
+              onOpenAbilities={(slot) => {
+                setAbilitiesSlot(slot);
+                setShowAbilities(true);
+              }}
+              onRetry={() => {
+                setPlayerDefeated(false);
+                soundEngine.playHeal();
+                setSave((prev) => (prev ? retryCurrentFight(prev) : prev));
+              }}
+            />
+
+            <div className="lg:sticky lg:top-20">
+              <StorySheet
+                save={save}
+                now={now}
+                onOpenAbilities={(slot) => {
+                  setAbilitiesSlot(slot);
+                  setShowAbilities(true);
+                }}
+                onOpenMap={() => setShowMap(true)}
+                onDismissBuff={(buffId) =>
+                  setSave((prev) =>
+                    prev
+                      ? { ...prev, activeBuffs: prev.activeBuffs.filter((b) => b.id !== buffId) }
+                      : prev,
+                  )
+                }
+              />
+            </div>
+          </div>
         ) : (
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] gap-6 items-start">
             {/* Story Book Page */}
@@ -467,11 +574,24 @@ export default function App() {
                   <div className="flex flex-wrap gap-3 pt-2">
                     <button
                       type="button"
-                      onClick={() => setScreen('title')}
+                      onClick={handleOpenQuests}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
                       style={{
                         backgroundColor: 'var(--accent)',
                         color: 'var(--accent-contrast)',
+                      }}
+                    >
+                      <ScrollText size={14} />
+                      Parler à Maître Riordan (Quêtes aléatoires)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setScreen('title')}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border-strong)',
                       }}
                     >
                       <RotateCcw size={14} />

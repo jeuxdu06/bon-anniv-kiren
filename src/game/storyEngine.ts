@@ -17,6 +17,11 @@ import {
   StoryChoice,
   getStageById,
 } from '../data/storyData';
+import {
+  RandomQuest,
+  generateQuestBoard,
+  generateRandomQuest,
+} from '../data/randomQuests';
 
 export type CompanionClassId = Exclude<SandboxClassId, 'enchanteur'>;
 export type ActorSlot = 'main' | 'companion';
@@ -131,6 +136,10 @@ export interface StorySaveState {
   encounter: EncounterState | null;
   combatLog: CombatLogItem[];
   theme: 'dark' | 'light';
+  campaignCompleted?: boolean;
+  questsCompleted?: number;
+  questBoard?: RandomQuest[];
+  activeQuest?: RandomQuest | null;
 }
 
 const SAVE_KEY = 'kiren_hibernia_story_v2';
@@ -403,6 +412,47 @@ export function createEncounterForChapter(chapterId: string): EncounterState | n
   };
 }
 
+export function createEncounterForQuest(quest: RandomQuest): EncounterState {
+  const lvl = quest.level;
+  const archetype = quest.enemyArchetype;
+  const maxMana = Math.round(
+    (archetype === 'mage' ? 120 : archetype === 'boss' ? 115 : 45) +
+      (lvl - 1) * (archetype === 'mage' ? 18 : 10),
+  );
+  const maxEnd = Math.round(
+    (archetype === 'guerrier' ? 125 : archetype === 'boss' ? 135 : 80) + (lvl - 1) * 12,
+  );
+
+  return {
+    chapterId: quest.id,
+    name: quest.enemyName,
+    title: quest.enemyTitle,
+    archetype,
+    archetypeLabel: quest.enemyArchetypeLabel,
+    level: lvl,
+    hp: quest.hp,
+    maxHp: quest.hp,
+    mana: maxMana,
+    maxMana,
+    endurance: maxEnd,
+    maxEnd,
+    damage: quest.damage,
+    isBoss: quest.isBoss,
+    xpReward: quest.xpReward,
+    goldReward: quest.goldReward,
+    rpReward: quest.rpReward,
+    lootItem: quest.lootItem,
+    skills: buildMonsterSkills(archetype, lvl),
+    cooldowns: {},
+    activeBuffs: [],
+    debuffs: [],
+    openings: { parryUntil: 0, blockUntil: 0, chainUntil: 0 },
+    currentTarget: 'main',
+    round: 1,
+    defeated: false,
+  };
+}
+
 export function createPetForAbility(
   ability: SandboxAbility,
   slot: ActorSlot,
@@ -485,6 +535,10 @@ export function createNewStory(
       makeLog('system', 'Départ de l’aventure', `Kiren Ciredutemps & ${compDef.heroName} entrent en Hibernia.`),
     ],
     theme,
+    campaignCompleted: false,
+    questsCompleted: 0,
+    questBoard: [],
+    activeQuest: null,
   };
 }
 
@@ -498,6 +552,16 @@ export function loadStorySave(): StorySaveState | null {
       return null;
     }
     if (parsed.pet === undefined) parsed.pet = null;
+    const visitedEnding = Array.isArray(parsed.visitedChapterIds)
+      ? parsed.visitedChapterIds.some((id) => STORY_CHAPTERS[id]?.kind === 'ending')
+      : false;
+    parsed.campaignCompleted = Boolean(parsed.campaignCompleted || visitedEnding);
+    if (typeof parsed.questsCompleted !== 'number') parsed.questsCompleted = 0;
+    if (!Array.isArray(parsed.questBoard)) parsed.questBoard = [];
+    if (parsed.activeQuest === undefined) parsed.activeQuest = null;
+    if (parsed.campaignCompleted && parsed.questBoard.length === 0) {
+      parsed.questBoard = generateQuestBoard(parsed.level);
+    }
     return parsed;
   } catch {
     return null;
@@ -714,6 +778,14 @@ export function enterChapter(
 
   next = syncLevelUp(next, ch.targetLevel);
 
+  if (ch.kind === 'ending') {
+    next.campaignCompleted = true;
+    if (!next.questBoard || next.questBoard.length === 0) {
+      next.questBoard = generateQuestBoard(next.level);
+    }
+  }
+  next.activeQuest = null;
+
   const alreadyDefeated = next.defeatedChapterIds.includes(chapterId);
   next.encounter = ch.enemy && !alreadyDefeated ? createEncounterForChapter(chapterId) : null;
 
@@ -760,11 +832,14 @@ export function isStoryOpeningReady(
 function awardVictory(
   encounter: EncounterState,
   state: {
+    level: number;
     xp: number;
     gold: number;
     realmPoints: number;
     inventory: string[];
     defeatedChapterIds: string[];
+    questsCompleted?: number;
+    questBoard?: RandomQuest[];
   },
   extraLogs: CombatLogItem[],
 ) {
@@ -777,9 +852,23 @@ function awardVictory(
     encounter.lootItem && !state.inventory.includes(encounter.lootItem)
       ? [...state.inventory, encounter.lootItem]
       : state.inventory;
-  const defeatedChapterIds = state.defeatedChapterIds.includes(encounter.chapterId)
+
+  const isRandomQuest = encounter.chapterId.startsWith('quest_');
+  const defeatedChapterIds = isRandomQuest
     ? state.defeatedChapterIds
-    : [...state.defeatedChapterIds, encounter.chapterId];
+    : state.defeatedChapterIds.includes(encounter.chapterId)
+      ? state.defeatedChapterIds
+      : [...state.defeatedChapterIds, encounter.chapterId];
+
+  const questsCompleted = (state.questsCompleted ?? 0) + (isRandomQuest ? 1 : 0);
+  const questBoard =
+    isRandomQuest && Array.isArray(state.questBoard)
+      ? state.questBoard.map((q) =>
+          q.id === encounter.chapterId
+            ? generateRandomQuest(state.level, q.difficulty)
+            : q,
+        )
+      : state.questBoard;
 
   extraLogs.push(
     makeLog(
@@ -789,7 +878,7 @@ function awardVictory(
     ),
   );
 
-  return { xp, gold, realmPoints, inventory, defeatedChapterIds };
+  return { xp, gold, realmPoints, inventory, defeatedChapterIds, questsCompleted, questBoard };
 }
 
 /**
@@ -1084,12 +1173,15 @@ export function commandPetAttack(
   }
 
   let { xp, gold, realmPoints, inventory, defeatedChapterIds } = state;
+  let questsCompleted = state.questsCompleted ?? 0;
+  let questBoard = state.questBoard ?? [];
   let sound: 'hit' | 'victory' | 'buff' | 'enemy' = 'hit';
   let playerDefeated = false;
 
   if (encounter.hp <= 0) {
     const won = awardVictory(encounter, state, extraLogs);
-    ({ xp, gold, realmPoints, inventory, defeatedChapterIds } = won);
+    ({ xp, gold, realmPoints, inventory, defeatedChapterIds, questsCompleted } = won);
+    if (won.questBoard) questBoard = won.questBoard;
     sound = 'victory';
   } else {
     const mTurn = runMonsterTurn(
@@ -1120,6 +1212,8 @@ export function commandPetAttack(
     realmPoints,
     inventory,
     defeatedChapterIds,
+    questsCompleted,
+    questBoard,
     main,
     companion,
     pet,
@@ -1311,20 +1405,24 @@ export function executeStoryAbility(
   }
 
   let { xp, gold, realmPoints, inventory, defeatedChapterIds } = state;
+  let questsCompleted = state.questsCompleted ?? 0;
+  let questBoard = state.questBoard ?? [];
   let playerDefeated = false;
   let mainUnit = slot === 'main' ? nextActor : nextOther;
   let compUnit = slot === 'companion' ? nextActor : nextOther;
 
   if (encounter && encounter.hp <= 0) {
     const won = awardVictory(encounter, state, extraLogs);
-    ({ xp, gold, realmPoints, inventory, defeatedChapterIds } = won);
+    ({ xp, gold, realmPoints, inventory, defeatedChapterIds, questsCompleted } = won);
+    if (won.questBoard) questBoard = won.questBoard;
     sound = 'victory';
   } else if (encounter && enemyAttacked) {
     // Pet strikes & DoTs tick first
     runPetAndDots(encounter, pet, activeBuffs, state.level, rng, extraLogs);
     if (encounter.hp <= 0) {
       const won = awardVictory(encounter, state, extraLogs);
-      ({ xp, gold, realmPoints, inventory, defeatedChapterIds } = won);
+      ({ xp, gold, realmPoints, inventory, defeatedChapterIds, questsCompleted } = won);
+      if (won.questBoard) questBoard = won.questBoard;
       sound = 'victory';
     } else {
       // Unified monster turn (same resources, skills, cooldowns, mitigation)
@@ -1371,6 +1469,8 @@ export function executeStoryAbility(
     realmPoints,
     inventory,
     defeatedChapterIds,
+    questsCompleted,
+    questBoard,
     main: mainUnit,
     companion: compUnit,
     pet,
@@ -1389,12 +1489,62 @@ export function executeStoryAbility(
 
 export function retryCurrentFight(state: StorySaveState): StorySaveState {
   const rested = restParty(state);
+  const nextEncounter = state.activeQuest
+    ? createEncounterForQuest(state.activeQuest)
+    : createEncounterForChapter(state.currentChapterId);
   return {
     ...rested,
-    encounter: createEncounterForChapter(state.currentChapterId),
+    encounter: nextEncounter,
     combatLog: [
       makeLog('system', 'Nouvel assaut', 'Vous revenez en pleine forme défier l’ennemi.'),
       ...rested.combatLog.slice(0, 31),
+    ],
+  };
+}
+
+export function ensureQuestBoard(state: StorySaveState): StorySaveState {
+  if (state.questBoard && state.questBoard.length > 0) return state;
+  return {
+    ...state,
+    questBoard: generateQuestBoard(state.level),
+  };
+}
+
+export function rerollQuestBoard(state: StorySaveState): StorySaveState {
+  const board = generateQuestBoard(state.level);
+  return {
+    ...state,
+    questBoard: board,
+    combatLog: [
+      makeLog('system', 'Maître Riordan · Nouvelles quêtes', 'Trois nouveaux contrats sont affichés au hall.'),
+      ...state.combatLog.slice(0, 31),
+    ],
+  };
+}
+
+export function acceptRandomQuest(state: StorySaveState, questId: string): StorySaveState {
+  const quest = (state.questBoard ?? []).find((q) => q.id === questId);
+  if (!quest) return state;
+  const rested = restParty(state);
+  return {
+    ...rested,
+    activeQuest: quest,
+    encounter: createEncounterForQuest(quest),
+    combatLog: [
+      makeLog('system', `Contrat accepté · ${quest.title}`, `${quest.zone} · ${quest.difficultyLabel}.`),
+      ...rested.combatLog.slice(0, 31),
+    ],
+  };
+}
+
+export function abandonActiveQuest(state: StorySaveState): StorySaveState {
+  return {
+    ...state,
+    activeQuest: null,
+    encounter: null,
+    combatLog: [
+      makeLog('system', 'Retour auprès de Maître Riordan', 'Le tableau des contrats est ouvert.'),
+      ...state.combatLog.slice(0, 31),
     ],
   };
 }
