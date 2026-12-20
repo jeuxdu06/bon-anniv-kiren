@@ -31,7 +31,7 @@ function Portrait({ src, alt }: { src: string; alt: string }) {
           alt={alt}
           referrerPolicy="no-referrer"
           onError={() => setErr(true)}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover object-[center_18%]"
         />
       ) : (
         <Shield size={22} style={{ color: 'var(--accent)' }} />
@@ -67,7 +67,7 @@ export const CompanionSelect: React.FC<CompanionSelectProps> = ({
             La chronique de Kiren Ciredutemps
           </h1>
           <p className="text-sm sm:text-base leading-relaxed max-w-xl" style={{ color: 'var(--text-secondary)' }}>
-            Incarnez Kiren, Enchanteur Elfe spécialisé en Lumière, Mana et Enchantements, et choisissez votre compagnon de route. Progressez du niveau 1 jusqu’au niveau 50 à travers dix étapes, de Mag Mell jusqu’à la prise de la Relique Magique d’Albion.
+            Incarnez Kiren, Enchanteresse Elfe spécialisée en Lumière, Mana et Enchantements, et choisissez votre compagnon de route. Progressez du niveau 1 jusqu’au niveau 50 à travers dix étapes, de Mag Mell jusqu’à la prise de la Relique Magique d’Albion.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -107,7 +107,7 @@ export const CompanionSelect: React.FC<CompanionSelectProps> = ({
         </div>
 
         <div
-          className="lg:col-span-5 rounded-xl overflow-hidden flex flex-col justify-end relative min-h-[280px]"
+          className="lg:col-span-5 rounded-xl overflow-hidden flex flex-col justify-end relative min-h-[380px] lg:min-h-[420px]"
           style={{
             backgroundColor: 'var(--bg-surface)',
             border: '1px solid var(--border-subtle)',
@@ -115,9 +115,9 @@ export const CompanionSelect: React.FC<CompanionSelectProps> = ({
         >
           <img
             src={kiren.portrait}
-            alt="Kiren Ciredutemps en Hibernia"
+            alt="Kiren Ciredutemps, Enchanteresse Elfe d’Hibernia"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-[center_18%]"
           />
           <div
             className="relative p-5 pt-16"

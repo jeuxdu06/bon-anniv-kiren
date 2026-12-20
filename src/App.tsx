@@ -258,7 +258,7 @@ export default function App() {
                 <span className="font-mono-num">{currentStage.levelLabel}</span>
               </>
             ) : (
-              'Kiren Ciredutemps (Enchanteur Elfe) · Du niveau 1 à la Relique Magique d’Albion'
+              'Kiren Ciredutemps (Enchanteresse Elfe) · Du niveau 1 à la Relique Magique d’Albion'
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">

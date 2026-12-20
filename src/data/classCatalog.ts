@@ -2,9 +2,9 @@ import { DRUID_SPELLS, DRUID_SPELL_LINES } from './druidSpells';
 import { CLASS_ABILITY_LINES, getAbilitiesForClass } from './classes';
 import imgDeloo from '../assets/images/daoc_cover_1797711539027.jpg';
 import imgStefmane from '../assets/images/daoc_stefmane_warden_1797714077591.jpg';
-import imgKahar from '../assets/images/daoc_emain_frontier_1797711539330.jpg';
-import imgAnduril from '../assets/images/daoc_albion_relic_1797711540798.jpg';
-import imgKiren from '../assets/images/daoc_hibernia_grove_1797711537184.jpg';
+import imgKahar from '../assets/images/kahar_hero_1797760771778.jpg';
+import imgAnduril from '../assets/images/anduril_barde_1797760772181.jpg';
+import imgKiren from '../assets/images/kiren_enchanteresse_1797761194040.jpg';
 
 export type SandboxClassId = 'druide' | 'sentinelle' | 'hero' | 'barde' | 'enchanteur';
 
@@ -1374,7 +1374,7 @@ const ENCHANTER_ABILITIES: SandboxAbility[] = [
     opening: 'none',
     damageFactor: 7.2,
     isAoe: true,
-    description: 'L’apogée de la magie d’Enchanteur niveau 50.',
+    description: 'L’apogée de la magie d’Enchanteresse niveau 50.',
   },
 
   // Enchantements (Familier Underhill, Damage Add, Hâte)
@@ -1416,7 +1416,7 @@ const ENCHANTER_ABILITIES: SandboxAbility[] = [
     lineId: 'ench_enchant',
     kind: 'magic',
     level: 15,
-    nameFr: 'Hâte de l’Enchanteur',
+    nameFr: 'Hâte de l’Enchanteresse',
     nameEn: 'Enchanted Haste',
     category: 'Célérité',
     resource: 'mana',
@@ -1559,7 +1559,7 @@ export const SANDBOX_CLASSES: SandboxClassDef[] = [
   },
   {
     id: 'enchanteur',
-    label: 'Enchanteur',
+    label: 'Enchanteresse',
     archetype: 'Sunbolt & Underhill',
     heroName: 'Kiren Ciredutemps',
     race: 'Elfe',

@@ -79,7 +79,7 @@ function UnitCard({
               alt={name}
               referrerPolicy="no-referrer"
               onError={() => setErr(true)}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-[center_15%]"
             />
           ) : (
             <Shield size={18} style={{ color: 'var(--accent)' }} />
