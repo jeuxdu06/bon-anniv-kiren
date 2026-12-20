@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic 3-theme tokens: Sombre (dark), Gris (gray), Clair (light) */
+:root,
+html[data-theme="dark"] {
+  --bg-canvas: #0d1016;
+  --bg-surface: #141822;
+  --bg-elevated: #1c2230;
+  --bg-hover: #252d3e;
+  --bg-accent-soft: rgba(209, 155, 84, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #eceff4;
+  --text-secondary: #a8b0bf;
+  --text-muted: #768094;
+  --accent: #d19b54;
+  --accent-hover: #e0ad68;
+  --accent-contrast: #120d08;
+  --danger: #d86464;
+  --danger-soft: rgba(216, 100, 100, 0.14);
+  --success: #58b082;
+  --success-soft: rgba(88, 176, 130, 0.14);
+  --warning: #d8a64e;
+  --warning-soft: rgba(216, 166, 78, 0.14);
+  --info: #5d9bd5;
+  --info-soft: rgba(93, 155, 213, 0.14);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.32);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg-canvas: #f3f5f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ebeff4;
+  --bg-hover: #e1e6ee;
+  --bg-accent-soft: rgba(143, 91, 30, 0.1);
+  --border-subtle: rgba(17, 24, 39, 0.09);
+  --border-strong: rgba(17, 24, 39, 0.18);
+  --text-primary: #141922;
+  --text-secondary: #4a5365;
+  --text-muted: #6f7889;
+  --accent: #8f5b1e;
+  --accent-hover: #a86d26;
+  --accent-contrast: #ffffff;
+  --danger: #b83b3b;
+  --danger-soft: rgba(184, 59, 59, 0.1);
+  --success: #28754e;
+  --success-soft: rgba(40, 117, 78, 0.1);
+  --warning: #9c6a17;
+  --warning-soft: rgba(156, 106, 23, 0.1);
+  --info: #2563a6;
+  --info-soft: rgba(37, 99, 166, 0.1);
+  --shadow-card: 0 8px 24px rgba(17, 24, 39, 0.06);
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 220ms ease, color 220ms ease;
+    margin: 0;
+    padding: 0;
+  }
+
+  .font-display {
+    font-family: 'Fraunces', Georgia, serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Smooth compositor-only animations */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes diceSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-18deg) scale(1.08);
+  }
+  50% {
+    transform: rotate(16deg) scale(0.95);
+  }
+  75% {
+    transform: rotate(-8deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes floatDelta {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.96);
+  }
+}
+
+@keyframes hitShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dice-spin {
+  animation: diceSpin 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-float-delta {
+  animation: floatDelta 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-hit-shake {
+  animation: hitShake 280ms ease-out;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-dice-spin,
+  .animate-float-delta,
+  .animate-hit-shake {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

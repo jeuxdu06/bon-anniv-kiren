@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Le Tombeau du Vampire",
+  "description": "Adaptation interactive complète sur PC du livre-jeu Dragon d\u0027Or n°1 de Dave Morris : 290 paragraphes, illustrations originales, fiche personnage, combats automatisés, lancer de dés animé et thèmes sombre, gris et clair.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
