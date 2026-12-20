@@ -1,4 +1,9 @@
 import { SandboxClassId } from './classCatalog';
+import imgGrove from '../assets/images/daoc_hibernia_grove_1797711537184.jpg';
+import imgCaverns from '../assets/images/daoc_dungeon_caverns_1797711539306.jpg';
+import imgFrontier from '../assets/images/daoc_emain_frontier_1797711539330.jpg';
+import imgRelic from '../assets/images/daoc_albion_relic_1797711540798.jpg';
+import imgDeloo from '../assets/images/daoc_cover_1797711539027.jpg';
 
 export interface StoryEnemy {
   name: string;
@@ -72,11 +77,11 @@ export interface StoryStage {
   firstChapterId: string;
 }
 
-const ART_GROVE = '/src/assets/images/daoc_hibernia_grove_1797711537184.jpg';
-const ART_CAVERNS = '/src/assets/images/daoc_dungeon_caverns_1797711539306.jpg';
-const ART_FRONTIER = '/src/assets/images/daoc_emain_frontier_1797711539330.jpg';
-const ART_RELIC = '/src/assets/images/daoc_albion_relic_1797711540798.jpg';
-const ART_DELOO = '/src/assets/images/daoc_cover_1797711539027.jpg';
+const ART_GROVE = imgGrove;
+const ART_CAVERNS = imgCaverns;
+const ART_FRONTIER = imgFrontier;
+const ART_RELIC = imgRelic;
+const ART_DELOO = imgDeloo;
 
 interface RawChapterBlueprint {
   title: string;

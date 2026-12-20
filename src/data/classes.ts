@@ -7,6 +7,8 @@ import {
   DruidSpellLine,
 } from './druidSpells';
 import { WeaponMode } from '../game/rules';
+import imgDeloo from '../assets/images/daoc_cover_1797711539027.jpg';
+import imgStefmane from '../assets/images/daoc_stefmane_warden_1797714077591.jpg';
 
 export type HeroClassId = 'druide' | 'sentinelle';
 
@@ -134,7 +136,7 @@ export const PLAYABLE_HEROES: HeroPresetDef[] = [
     role: 'Soins · Buffs · Racines',
     summary:
       'Maîtresse des soins répartis, des buffs de Croissance et des racines sylvestres. Pilier magique de la guilde du niveau 1 au niveau 50.',
-    portrait: '/src/assets/images/daoc_cover_1797711539027.jpg',
+    portrait: imgDeloo,
     enduranceBonus: 20,
     skillBonus: 3,
     psiBonus: 3,
@@ -161,7 +163,7 @@ export const PLAYABLE_HEROES: HeroPresetDef[] = [
     role: 'Bouclier · Lames · Chants PBT',
     summary:
       'Guerrier hybride maniant épée et rondache, protégé par sa Bulle (PBT), ses chants de vitesse/résistance et ses coups de bouclier étourdissants.',
-    portrait: '/src/assets/images/daoc_stefmane_warden_1797714077591.jpg',
+    portrait: imgStefmane,
     enduranceBonus: 22,
     skillBonus: 4,
     psiBonus: 3,

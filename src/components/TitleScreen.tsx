@@ -4,6 +4,7 @@ import { COVER_ART, PROLOGUE_PARAGRAPHS, PROLOGUE_TITLE } from '../data/bookRule
 import { TOTAL_PARAGRAPHS } from '../data/paragraphs';
 import { ThemeMode } from '../game/rules';
 import { GuildCrest } from './GuildCrest';
+import imgStefmane from '../assets/images/daoc_stefmane_warden_1797714077591.jpg';
 
 interface TitleScreenProps {
   theme: ThemeMode;
@@ -201,7 +202,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               style={{ borderTop: '1px solid var(--border-subtle)' }}
             >
               <img
-                src="/assets/aistudio/image_498d8848.png"
+                src="./assets/aistudio/image_498d8848.png"
                 alt="Photo de la guilde Le Sang des Justes devant sa maison"
                 referrerPolicy="no-referrer"
                 className="w-28 sm:w-32 aspect-[4/3] rounded-lg object-cover shrink-0"
@@ -236,7 +237,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               {
                 name: 'Stefmane',
                 sub: 'Humain · Sentinelle',
-                src: '/src/assets/images/daoc_stefmane_warden_1797714077591.jpg',
+                src: imgStefmane,
                 alt: 'Stefmane, sentinelle humaine d’Hibernia',
               },
             ].map((card) => (

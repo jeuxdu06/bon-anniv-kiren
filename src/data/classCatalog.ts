@@ -1,5 +1,10 @@
 import { DRUID_SPELLS, DRUID_SPELL_LINES } from './druidSpells';
 import { CLASS_ABILITY_LINES, getAbilitiesForClass } from './classes';
+import imgDeloo from '../assets/images/daoc_cover_1797711539027.jpg';
+import imgStefmane from '../assets/images/daoc_stefmane_warden_1797714077591.jpg';
+import imgKahar from '../assets/images/daoc_emain_frontier_1797711539330.jpg';
+import imgAnduril from '../assets/images/daoc_albion_relic_1797711540798.jpg';
+import imgKiren from '../assets/images/daoc_hibernia_grove_1797711537184.jpg';
 
 export type SandboxClassId = 'druide' | 'sentinelle' | 'hero' | 'barde' | 'enchanteur';
 
@@ -1483,7 +1488,7 @@ export const SANDBOX_CLASSES: SandboxClassDef[] = [
     heroName: 'Deloo Vachefolle',
     race: 'Celte',
     realm: 'Hibernia',
-    portrait: '/src/assets/images/daoc_cover_1797711539027.jpg',
+    portrait: imgDeloo,
     roleSummary: 'Soins directs et répartis, buffs de Croissance, racines et familiers sylvestres.',
     baseHp: 120,
     hpPerLevel: 24,
@@ -1502,7 +1507,7 @@ export const SANDBOX_CLASSES: SandboxClassDef[] = [
     heroName: 'Stefmane',
     race: 'Humain',
     realm: 'Hibernia',
-    portrait: '/src/assets/images/daoc_stefmane_warden_1797714077591.jpg',
+    portrait: imgStefmane,
     roleSummary: 'Bulle d’absorption (PBT), chants protecteurs, soins d’appoint, lames et bouclier.',
     baseHp: 150,
     hpPerLevel: 30,
@@ -1521,7 +1526,7 @@ export const SANDBOX_CLASSES: SandboxClassDef[] = [
     heroName: 'Kahar',
     race: 'Firbolg',
     realm: 'Hibernia',
-    portrait: '/src/assets/images/daoc_emain_frontier_1797711539330.jpg',
+    portrait: imgKahar,
     roleSummary: 'Lance celtique, grandes armes, bouclier (Slam / Garde) et Forme de Cerf.',
     baseHp: 185,
     hpPerLevel: 38,
@@ -1540,7 +1545,7 @@ export const SANDBOX_CLASSES: SandboxClassDef[] = [
     heroName: 'Anduril',
     race: 'Humaine',
     realm: 'Hibernia',
-    portrait: '/src/assets/images/daoc_albion_relic_1797711540798.jpg',
+    portrait: imgAnduril,
     roleSummary: 'Chants de Vitesse, Mana et Endurance, Mez/AoE Mezz, Amnésie, soins et lames.',
     baseHp: 135,
     hpPerLevel: 26,
@@ -1559,7 +1564,7 @@ export const SANDBOX_CLASSES: SandboxClassDef[] = [
     heroName: 'Kiren Ciredutemps',
     race: 'Elfe',
     realm: 'Hibernia',
-    portrait: '/src/assets/images/daoc_hibernia_grove_1797711537184.jpg',
+    portrait: imgKiren,
     roleSummary: 'Lumière (Sunbolt / Stun), Mana (PBAoE / Débuff) et Enchantements (familier Underhill).',
     baseHp: 100,
     hpPerLevel: 19,

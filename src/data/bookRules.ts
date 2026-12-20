@@ -1,3 +1,8 @@
+import imgGrove from '../assets/images/daoc_hibernia_grove_1797711537184.jpg';
+import imgDungeon from '../assets/images/daoc_dungeon_caverns_1797711539306.jpg';
+import imgFrontier from '../assets/images/daoc_emain_frontier_1797711539330.jpg';
+import imgRelic from '../assets/images/daoc_albion_relic_1797711540798.jpg';
+import imgCover from '../assets/images/daoc_cover_1797711539027.jpg';
 export type StatKey = 'endurance' | 'skill' | 'psi';
 
 export interface CombatRuleRow {
@@ -123,12 +128,12 @@ export const PROLOGUE_PARAGRAPHS = [
 ];
 
 // Generated DAoC artwork mapped across all 5 acts
-const ART_GROVE = '/src/assets/images/daoc_hibernia_grove_1797711537184.jpg';
-const ART_DUNGEON = '/src/assets/images/daoc_dungeon_caverns_1797711539306.jpg';
-const ART_FRONTIER = '/src/assets/images/daoc_emain_frontier_1797711539330.jpg';
-const ART_RELIC = '/src/assets/images/daoc_albion_relic_1797711540798.jpg';
-const ART_GUILD_PHOTO = '/assets/aistudio/image_498d8848.png';
-export const COVER_ART = '/src/assets/images/daoc_cover_1797711539027.jpg';
+const ART_GROVE = imgGrove;
+const ART_DUNGEON = imgDungeon;
+const ART_FRONTIER = imgFrontier;
+const ART_RELIC = imgRelic;
+const ART_GUILD_PHOTO = './assets/aistudio/image_498d8848.png';
+export const COVER_ART = imgCover;
 
 export const ILLUSTRATIONS: Record<number, IllustrationInfo> = {
   1: { src: ART_GROVE, caption: 'Les menhirs brumeux de Mag Mell, berceau des druides d’Hibernia.' },
