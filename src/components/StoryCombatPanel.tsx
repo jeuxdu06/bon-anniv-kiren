@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, RotateCcw, Shield, Swords, Trophy } from 'lucide-react';
+import { BookOpen, RotateCcw, Shield, Sparkles, Swords, Trophy } from 'lucide-react';
 import {
   BUFF_CATALOG,
   DEBUFF_CATALOG,
@@ -13,6 +13,7 @@ import {
   StorySaveState,
   isStoryOpeningReady,
 } from '../game/storyEngine';
+import { getCompanionBypassOption } from '../game/companionBypass';
 
 interface StoryCombatPanelProps {
   save: StorySaveState;
@@ -25,6 +26,7 @@ interface StoryCombatPanelProps {
   onPetToggleTaunt: () => void;
   onOpenAbilities: (slot: ActorSlot) => void;
   onRetry: () => void;
+  onCompanionBypass?: () => void;
 }
 
 function ResourceBar({
@@ -71,9 +73,18 @@ export const StoryCombatPanel: React.FC<StoryCombatPanelProps> = ({
   onPetToggleTaunt,
   onOpenAbilities,
   onRetry,
+  onCompanionBypass,
 }) => {
   const mainDef = getSandboxClass('enchanteur');
   const compDef = getSandboxClass(save.companionClassId);
+  const bypassCheck = getCompanionBypassOption(save.companionClassId, encounter, save.level);
+  const bypassOpt = bypassCheck.option;
+  const compResourceCurrent = bypassOpt
+    ? bypassOpt.resource === 'mana'
+      ? save.companion.mana
+      : save.companion.endurance
+    : 0;
+  const canAffordBypass = bypassOpt ? compResourceCurrent >= bypassOpt.cost : false;
 
   const activeSlot = save.activeActor;
   const activeUnit = activeSlot === 'main' ? save.main : save.companion;
@@ -97,30 +108,44 @@ export const StoryCombatPanel: React.FC<StoryCombatPanelProps> = ({
         : mainDef.heroName;
 
   if (encounter.defeated) {
+    const bypassInfo = encounter.resolvedByCompanion;
     return (
       <section
-        className="rounded-xl p-5 flex flex-wrap items-center justify-between gap-4"
+        className="rounded-xl p-5 space-y-2.5"
         style={{
           backgroundColor: 'var(--success-soft)',
           border: '1px solid var(--success)',
         }}
       >
-        <div className="flex items-start gap-3">
-          <Trophy size={20} style={{ color: 'var(--success)' }} className="mt-0.5 shrink-0" />
-          <div>
-            <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              {encounter.name} vaincu !
-            </h3>
-            <p className="text-xs mt-0.5 font-mono-num" style={{ color: 'var(--text-secondary)' }}>
-              +{encounter.xpReward} XP · +{encounter.goldReward} PO
-              {encounter.rpReward ? ` · +${encounter.rpReward} PR` : ''}
-              {encounter.lootItem ? ` · Objet : ${encounter.lootItem}` : ''}
-            </p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            {bypassInfo ? (
+              <Sparkles size={20} style={{ color: 'var(--success)' }} className="mt-0.5 shrink-0" />
+            ) : (
+              <Trophy size={20} style={{ color: 'var(--success)' }} className="mt-0.5 shrink-0" />
+            )}
+            <div>
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                {bypassInfo
+                  ? `${encounter.name} contourné sans combat (${bypassInfo.companionName} · ${bypassInfo.abilityName})`
+                  : `${encounter.name} vaincu !`}
+              </h3>
+              <p className="text-xs mt-0.5 font-mono-num" style={{ color: 'var(--text-secondary)' }}>
+                +{encounter.xpReward} XP · +{encounter.goldReward} PO
+                {encounter.rpReward ? ` · +${encounter.rpReward} PR` : ''}
+                {encounter.lootItem ? ` · Objet : ${encounter.lootItem}` : ''}
+              </p>
+            </div>
           </div>
+          <span className="text-xs font-medium" style={{ color: 'var(--success)' }}>
+            Choisissez votre suite ci-dessous
+          </span>
         </div>
-        <span className="text-xs font-medium" style={{ color: 'var(--success)' }}>
-          Choisissez votre suite ci-dessous
-        </span>
+        {bypassInfo && (
+          <p className="text-xs sm:text-sm leading-relaxed pl-8" style={{ color: 'var(--text-primary)' }}>
+            {bypassInfo.narrative}
+          </p>
+        )}
       </section>
     );
   }
@@ -324,6 +349,56 @@ export const StoryCombatPanel: React.FC<StoryCombatPanelProps> = ({
         </div>
       ) : (
         <>
+          {/* Companion Non-Combat Bypass Strip */}
+          {onCompanionBypass && (
+            <div
+              className="rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              style={{
+                backgroundColor: bypassOpt ? 'var(--bg-accent-soft)' : 'var(--bg-canvas)',
+                border: bypassOpt
+                  ? '1px solid var(--accent)'
+                  : '1px solid var(--border-subtle)',
+              }}
+            >
+              {bypassOpt ? (
+                <>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                      <Sparkles size={13} style={{ color: 'var(--accent)' }} className="shrink-0" />
+                      <span style={{ color: 'var(--text-primary)' }}>
+                        Passer sans combat · {bypassOpt.companionName} ({bypassOpt.abilityName})
+                      </span>
+                    </div>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                      {bypassOpt.preview}{' '}
+                      <span className="font-mono-num" style={{ color: 'var(--text-muted)' }}>
+                        (−{bypassOpt.cost} {bypassOpt.resource === 'mana' ? 'Mana' : 'End.'})
+                      </span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!canAffordBypass}
+                    onClick={onCompanionBypass}
+                    className="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    style={{
+                      backgroundColor: canAffordBypass ? 'var(--accent)' : 'var(--bg-elevated)',
+                      color: canAffordBypass ? 'var(--accent-contrast)' : 'var(--text-muted)',
+                    }}
+                  >
+                    {canAffordBypass
+                      ? bypassOpt.buttonLabel
+                      : `${bypassOpt.resource === 'mana' ? 'Mana' : 'End.'} insuffisant`}
+                  </button>
+                </>
+              ) : (
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  {bypassCheck.reason}
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Actor Switcher */}
           <div
             className="pt-3 flex flex-wrap items-center justify-between gap-3"

@@ -31,6 +31,7 @@ interface QuestNpcPanelProps {
   onPetToggleTaunt: () => void;
   onOpenAbilities: (slot: ActorSlot) => void;
   onRetry: () => void;
+  onCompanionBypass: () => void;
 }
 
 function difficultyColor(difficulty: RandomQuest['difficulty']): string {
@@ -52,6 +53,7 @@ export const QuestNpcPanel: React.FC<QuestNpcPanelProps> = ({
   onPetToggleTaunt,
   onOpenAbilities,
   onRetry,
+  onCompanionBypass,
 }) => {
   const [portraitErr, setPortraitErr] = useState(false);
   const activeQuest = save.activeQuest ?? null;
@@ -145,6 +147,7 @@ export const QuestNpcPanel: React.FC<QuestNpcPanelProps> = ({
             onPetToggleTaunt={onPetToggleTaunt}
             onOpenAbilities={onOpenAbilities}
             onRetry={onRetry}
+            onCompanionBypass={onCompanionBypass}
           />
         )}
 

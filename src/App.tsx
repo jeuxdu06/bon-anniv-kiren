@@ -27,6 +27,7 @@ import {
   commandPetToggleTaunt,
   createNewStory,
   ensureQuestBoard,
+  executeCompanionBypass,
   executeStoryAbility,
   jumpToStage,
   loadStorySave,
@@ -138,6 +139,16 @@ export default function App() {
       return res.nextState;
     });
     setNow(currentNow);
+  }, []);
+
+  const handleCompanionBypass = useCallback(() => {
+    setSave((prev) => {
+      if (!prev) return prev;
+      const res = executeCompanionBypass(prev);
+      if (res.sound === 'victory') soundEngine.playVictory();
+      else soundEngine.playPageTurn();
+      return res.nextState;
+    });
   }, []);
 
   const handleTogglePin = (slot: ActorSlot, abilityId: string) => {
@@ -390,6 +401,7 @@ export default function App() {
                 soundEngine.playHeal();
                 setSave((prev) => (prev ? retryCurrentFight(prev) : prev));
               }}
+              onCompanionBypass={handleCompanionBypass}
             />
 
             <div className="lg:sticky lg:top-20">
@@ -528,6 +540,7 @@ export default function App() {
                     soundEngine.playHeal();
                     setSave((prev) => (prev ? retryCurrentFight(prev) : prev));
                   }}
+                  onCompanionBypass={handleCompanionBypass}
                 />
               )}
 

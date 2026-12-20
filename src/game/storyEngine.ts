@@ -22,6 +22,7 @@ import {
   generateQuestBoard,
   generateRandomQuest,
 } from '../data/randomQuests';
+import { getCompanionBypassOption } from './companionBypass';
 
 export type CompanionClassId = Exclude<SandboxClassId, 'enchanteur'>;
 export type ActorSlot = 'main' | 'companion';
@@ -107,6 +108,11 @@ export interface EncounterState {
   lastActionLabel?: string;
   round: number;
   defeated: boolean;
+  resolvedByCompanion?: {
+    companionName: string;
+    abilityName: string;
+    narrative: string;
+  };
 }
 
 export interface CombatLogItem {
@@ -1547,6 +1553,87 @@ export function abandonActiveQuest(state: StorySaveState): StorySaveState {
       ...state.combatLog.slice(0, 31),
     ],
   };
+}
+
+export function executeCompanionBypass(
+  state: StorySaveState,
+): { nextState: StorySaveState; sound: 'buff' | 'victory' } {
+  if (!state.encounter || state.encounter.defeated) {
+    return { nextState: state, sound: 'buff' };
+  }
+  const { option } = getCompanionBypassOption(
+    state.companionClassId,
+    state.encounter,
+    state.level,
+  );
+  if (!option) {
+    return { nextState: state, sound: 'buff' };
+  }
+
+  const companion = { ...state.companion };
+  const currentRes = option.resource === 'mana' ? companion.mana : companion.endurance;
+  if (currentRes < option.cost) {
+    return {
+      nextState: {
+        ...state,
+        combatLog: [
+          makeLog(
+            'system',
+            `${option.companionName} · Ressource insuffisante`,
+            `Il faut ${option.cost} ${option.resource === 'mana' ? 'Mana' : 'Endurance'} pour ${option.abilityName}.`,
+          ),
+          ...state.combatLog.slice(0, 31),
+        ],
+      },
+      sound: 'buff',
+    };
+  }
+
+  if (option.resource === 'mana') companion.mana -= option.cost;
+  else companion.endurance -= option.cost;
+
+  const encounter: EncounterState = {
+    ...state.encounter,
+    cooldowns: { ...state.encounter.cooldowns },
+    activeBuffs: [...state.encounter.activeBuffs],
+    debuffs: [...state.encounter.debuffs],
+    openings: { ...state.encounter.openings },
+  };
+  const narrative = option.resolveNarrative(encounter.name);
+  encounter.resolvedByCompanion = {
+    companionName: option.companionName,
+    abilityName: option.abilityName,
+    narrative,
+  };
+
+  const extraLogs: CombatLogItem[] = [];
+  const won = awardVictory(encounter, state, extraLogs);
+
+  let nextState: StorySaveState = {
+    ...state,
+    xp: won.xp,
+    gold: won.gold,
+    realmPoints: won.realmPoints,
+    inventory: won.inventory,
+    defeatedChapterIds: won.defeatedChapterIds,
+    questsCompleted: won.questsCompleted,
+    questBoard: won.questBoard ?? state.questBoard,
+    companion,
+    encounter,
+    combatLog: [
+      makeLog(
+        'buff',
+        `${option.companionName} · ${option.abilityName}`,
+        narrative,
+        `−${option.cost} ${option.resource === 'mana' ? 'Mana' : 'End.'}`,
+      ),
+      ...extraLogs,
+      ...state.combatLog,
+    ].slice(0, 32),
+  };
+
+  nextState = syncLevelUp(nextState);
+  return { nextState, sound: 'victory' };
 }
 
 export function jumpToStage(state: StorySaveState, stageId: string): StorySaveState {
